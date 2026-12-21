@@ -29,4 +29,4 @@ jobs:
         run: >
           gh release create "${{ github.ref_name }}" dist/DiagnosticIPhone.exe
           --title "Diagnostic iPhone ${{ github.ref_name }}"
-          --notes "Téléchargez DiagnosticIPhone.exe. Il faut Appareils Apple ou iTunes. Exécutable non signé. La page de tests écran / caméras n'a pas encore été validée sur un iPhone réel."
+          --notes "Téléchargez DiagnosticIPhone.exe. Il faut Appareils Apple ou iTunes. Exécutable non signé."
