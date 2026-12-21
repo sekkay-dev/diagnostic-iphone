@@ -8,6 +8,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 import qrcode
+from pymobiledevice3.exceptions import ConnectionFailedToUsbmuxdError
 
 if "--selftest" in sys.argv:  # un exécutable sans console doit écrire ses erreurs dans le fichier
     def _log(kind, value, trace):
@@ -312,9 +313,12 @@ class TestsWindow(tk.Toplevel):
 
 if __name__ == "__main__":
     if "--selftest" in sys.argv:  # vérifie que l'exécutable embarque tout
-        found = asyncio.run(engine.discover())
+        try:
+            result = f"OK {len(asyncio.run(engine.discover()))}"
+        except ConnectionFailedToUsbmuxdError:  # PC sans service Apple : les imports sont bons
+            result = "OK sans service Apple"
         with open(sys.argv[-1], "w", encoding="utf-8") as handle:
-            handle.write(f"OK {len(found)}")
+            handle.write(result)
     else:
         if sys.platform == "win32":
             import ctypes

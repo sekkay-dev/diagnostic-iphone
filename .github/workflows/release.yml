@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements.txt
+      - run: ./build.ps1
+      - name: Vérifier que l'exécutable démarre
+        run: |
+          $p = Start-Process dist/DiagnosticIPhone.exe -ArgumentList '--selftest','selftest.txt' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "délai dépassé" }
+          if (Test-Path selftest.txt) { Get-Content selftest.txt }
+          if ($p.ExitCode -ne 0) { throw "échec du test" }
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}" dist/DiagnosticIPhone.exe
+          --title "Diagnostic iPhone ${{ github.ref_name }}"
+          --notes "Téléchargez DiagnosticIPhone.exe. Il faut Appareils Apple ou iTunes. Exécutable non signé. La page de tests écran / caméras n'a pas encore été validée sur un iPhone réel."
